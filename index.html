@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/vega@5.22.1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.2.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.20.8"></script>
+
+    <style>
+        :root {
+            --ink: #ffffff;
+            --muted: #aebccc;
+            --line: #27384a;
+            --panel: #111827;
+            --panel-strong: #162233;
+            --soft-blue: #12263a;
+            --blue: #56b4e9;
+            --blue-dark: #8ed1f6;
+            --orange: #e69f00;
+            --green: #42b883;
+            --purple: #b2abd2;
+            --white: #111827;
+            --shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: #05070d;
+            color: var(--ink);
+            font-family: Arial, sans-serif;
+            line-height: 1.55;
+        }
+
+        .page-shell {
+            margin: 0 auto;
+            max-width: 1260px;
+            padding: 38px 22px 56px;
+            width: 100%;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #111827 0%, #132235 58%, #0b1220 100%);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 38px;
+        }
+
+        .eyebrow {
+            color: var(--blue-dark);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0;
+            margin: 0 0 8px;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            font-size: 46px;
+            line-height: 1.08;
+            margin-bottom: 14px;
+            max-width: 900px;
+
+        }
+
+        h2 {
+            font-size: 30px;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        h3 {
+            font-size: 21px;
+            line-height: 1.25;
+            margin-bottom: 8px;
+        }
+
+        .hero-copy,
+        .section-intro,
+        .figure-subtitle,
+        .caption,
+        .source-note,
+        .metadata {
+            color: var(--muted);
+        }
+
+        .hero-copy {
+            font-size: 17px;
+            max-width: 1200px;
+        }
+
+        .metadata {
+            display: grid;
+            gap: 6px 22px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 22px;
+            max-width: 1200px;
+        }
+
+        .metadata span {
+            font-size: 13px;
+        }
+
+        .section {
+            margin-top: 54px;
+        }
+
+        .section-header {
+            border-left: 5px solid var(--blue);
+            margin-bottom: 22px;
+            max-width: 1200px;
+            padding-left: 16px;
+        }
+
+        .section-intro {
+            font-size: 16px;
+            margin-bottom: 0;
+            max-width: 1200px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin-top: 20px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            min-height: 132px;
+            padding: 18px;
+            box-shadow: 0 10px 24px rgba(16, 32, 51, 0.05);
+        }
+
+        .kpi-value {
+            color: var(--ink);
+            display: block;
+            font-size: 38px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .kpi-label {
+            color: var(--muted);
+            display: block;
+            font-size: 14px;
+            min-height: 42px;
+        }
+
+        .kpi-change {
+            align-items: center;
+            color: var(--green);
+            display: flex;
+            font-size: 13px;
+            font-weight: 700;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .kpi-change.positive {
+            color: var(--green);
+        }
+
+        .kpi-change.negative {
+            color: #ff8a80;
+        }
+
+        .kpi-arrow {
+            display: inline-block;
+            height: 0;
+            width: 0;
+        }
+
+        .kpi-arrow.up {
+            border-bottom: 9px solid currentColor;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+        }
+
+        .kpi-arrow.down {
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 9px solid currentColor;
+        }
+
+        .chart-grid {
+            align-items: start;
+            display: grid;
+            gap: 28px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .chart-card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: 0 12px 30px rgba(16, 32, 51, 0.06);
+            min-width: 0;
+            padding: 26px;
+            width: 100%;
+        }
+
+        .chart-card h3 {
+            max-width: 920px;
+        }
+
+        .wide {
+            grid-column: 1 / -1;
+        }
+
+        .figure-number {
+            color: var(--blue-dark);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .figure-subtitle {
+            font-size: 14px;
+            margin-bottom: 14px;
+            max-width: 860px;
+        }
+
+        .takeaway,
+        .callout {
+            background: var(--soft-blue);
+            border-left: 4px solid var(--blue);
+            color: #dbeafe;
+            font-size: 14px;
+            margin: 12px 0 18px;
+            padding: 11px 13px;
+        }
+
+        .callout {
+            background: #2a2115;
+            border-left-color: var(--orange);
+        }
+
+        .alert-note {
+            background: #2a1518;
+            border-left: 4px solid #ff8a80;
+            color: #ffd7d2;
+            font-size: 14px;
+            margin: 12px 0 16px;
+            padding: 10px 12px;
+        }
+
+        .chart-host {
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            min-height: 260px;
+            overflow: visible;
+            padding: 4px 0;
+            width: 100%;
+        }
+
+        .chart-feature {
+            align-items: stretch;
+            display: flex;
+            gap: 22px;
+            margin-top: 4px;
+        }
+
+        .chart-feature .chart-host {
+            flex: 1 1 50%;
+            min-width: 0;
+        }
+
+        .chart-feature .vega-bindings {
+            margin-bottom: 0;
+        }
+
+        .chart-side-panel {
+            background: linear-gradient(180deg, #172235 0%, #101827 100%);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--ink);
+            flex: 1 1 50%;
+            padding: 22px 20px 18px;
+        }
+
+        .chart-side-panel h4 {
+            font-size: 15px;
+            line-height: 1.25;
+            margin: 0 0 14px;
+        }
+
+        .side-stat {
+            border-top: 1px solid var(--line);
+            padding: 12px 0;
+        }
+
+        .side-stat:first-of-type {
+            border-top: 0;
+            padding-top: 0;
+        }
+
+        .side-stat strong {
+            color: var(--blue-dark);
+            display: block;
+            font-size: 21px;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .side-stat span,
+        .side-note {
+            color: var(--muted);
+            display: block;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .side-explain {
+            border-top: 1px solid var(--line);
+            margin-top: 12px;
+            padding-top: 12px;
+        }
+
+        .side-explain h5 {
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .side-explain p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        .compare-list {
+            border-top: 1px solid var(--line);
+            padding: 10px 0 6px;
+        }
+
+        .compare-row {
+            align-items: center;
+            display: flex;
+            font-size: 13px;
+            gap: 6px;
+            padding: 4px 0;
+        }
+
+        .compare-label {
+            color: var(--ink);
+            font-weight: 700;
+            min-width: 68px;
+        }
+
+        .compare-values {
+            color: var(--muted);
+            flex: 1;
+        }
+
+        .compare-values b {
+            color: var(--ink);
+        }
+
+        .compare-change {
+            font-weight: 700;
+            min-width: 52px;
+            text-align: right;
+        }
+
+        .compare-change.positive {
+            color: var(--green);
+        }
+
+        .compare-change.negative {
+            color: #ff8a80;
+        }
+
+        .vega-embed,
+        .vega-embed svg {
+            max-width: 100%;
+        }
+
+        .vega-embed {
+            overflow: visible !important;
+        }
+
+        .vega-embed svg {
+            height: auto;
+        }
+
+        .vega-bindings {
+            background: #0d1624;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            color: var(--ink);
+            font-size: 14px;
+            margin: 4px 0 16px;
+            padding: 10px 12px 2px;
+        }
+
+        .vega-bindings:empty {
+            display: none;
+        }
+
+        .vega-bind {
+            display: inline-block;
+            margin: 0 24px 8px 0;
+        }
+
+        .vega-bind select,
+        .vega-bind input[type="radio"] {
+            margin-left: 6px;
+        }
+
+        .vega-bind select {
+            background: #111827;
+            border: 1px solid #3a5067;
+            border-radius: 4px;
+            color: var(--ink);
+            font: inherit;
+            padding: 3px 8px;
+        }
+
+        .state-key {
+            background: #0d1624;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 14px 0 0;
+            max-width: 980px;
+            padding: 14px 16px;
+        }
+
+        .state-key-title {
+            color: var(--ink);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .state-key-list {
+            display: grid;
+            gap: 7px 24px;
+            grid-template-columns: repeat(4, minmax(190px, 1fr));
+        }
+
+        .state-key-list span {
+            white-space: normal;
+        }
+
+        .state-key-list strong {
+            color: var(--blue-dark);
+            display: inline-block;
+            min-width: 34px;
+        }
+
+        .caption {
+            font-size: 13px;
+            margin: 14px 0 0;
+        }
+
+        .conclusion {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+        }
+
+        .source-note {
+            border-top: 1px solid var(--line);
+            font-size: 13px;
+            margin-top: 28px;
+            padding-top: 16px;
+        }
+
+        .source-note a {
+            color: var(--blue-dark);
+            text-decoration: underline;
+        }
+
+        .source-note a:hover {
+            color: var(--blue);
+        }
+
+        .error {
+            background: #2a1518;
+            border: 1px solid #ff8a80;
+            color: #ffd7d2;
+            overflow: auto;
+            padding: 12px;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 900px) {
+            h1 {
+                font-size: 38px;
+            }
+
+            h2 {
+                font-size: 26px;
+            }
+
+            .metadata,
+            .kpi-grid,
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero,
+            .chart-card,
+            .conclusion {
+                padding: 20px;
+            }
+
+            .chart-host {
+                justify-content: flex-start;
+            }
+
+            .chart-feature {
+                flex-direction: column;
+            }
+
+            .chart-side-panel {
+                flex-basis: auto;
+            }
+
+            .state-key-list {
+                grid-template-columns: repeat(2, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .page-shell {
+                padding: 18px 12px 34px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .kpi-value {
+                font-size: 32px;
+            }
+
+            .state-key-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <title>International Tourism in Australia 2025</title>
+</head>
+
+<body>
+    <main class="page-shell">
+        <header class="hero">
+            <h1>International tourism in Australia</h1>
+            <h2>Introduction:</h2>
+            <p class="hero-copy">Australia's international tourism is not only about how many visitors arrived. The 2025 International Visitor Survey reveals a more detailed picture of tourism recovery. This visualisation explores where visitors came from, why they travelled, which parts of Australia benefited, how long they stayed, and how their spending flowed through the economy.</p>
+            <div class="metadata" aria-label="Project metadata">
+                <span><strong>Source:</strong> Tourism Research Australia (2026). International tourism results. Australian Government.</span>
+                <span><strong>Note:</strong> Official survey-based estimates for international visitors aged 15 years and over.</span>
+                <span><strong>Author:</strong> Eugene Lee.</span>
+                <span><strong>Date:</strong> 2026.</span>
+            </div>
+        </header>
+
+        <section class="section" aria-labelledby="snapshot-title">
+            <div class="section-header">
+                <h2 id="snapshot-title">2025 Tourism Snapshot</h2>
+                <p class="section-intro">The headline indicators show a growing international tourism market. Visitor trips, nights and spending all <b>increased</b> from 2024, while average spend per trip also rose.</p>
+            </div>
+            <div id="kpi_cards" class="kpi-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="section" aria-labelledby="source-title">
+            <div class="section-header">
+                <h2 id="source-title">Who Visits Australia?</h2>
+                <p class="section-intro">Visitor origin matters because high-volume markets, long-stay markets and high-spending markets are not always the same. The charts below compare source countries by trips, spending, nights and ranking movement.</p>
+            </div>
+            <div class="chart-grid">
+                <article class="chart-card wide">
+                    <h3>Source countries: visitor trips versus spending</h3>
+                    <p class="figure-subtitle">Each bubble represents a source country. Bubble size shows visitor nights and colour shows source region.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> China generated the largest visitor-night bubble and the highest 2024 and 2025 spend, while New Zealand brought the most visitor trips.</p>
+                    <p class="alert-note"><strong>Select year:</strong> Use the dropdown below to switch between 2024 and 2025 data.</p>
+                    <div id="source_bubble" class="chart-host"></div>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>Where Australia's international visitors come from</h3>
+                    <p class="figure-subtitle">Flow lines show the top source countries by 2025 visitor trips into Australia.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> New Zealand is the closest country to Australia, which helps explain why it has the highest number of visitors to Australia.</p>
+                    <p class="callout"><strong>How to read it:</strong> Thicker lines indicate more visitor trips. Coloured dot shows the origin country.</p>
+                    <div id="flow_map" class="chart-host"></div>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>Which source markets moved up or down?</h3>
+                    <p class="figure-subtitle">The lines connect each country’s visitor-trip ranking in 2024 and 2025, showing how each country’s rank changed based on the number of visitor trips.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> The largest markets were relatively stable. The United Kingdom moved ahead of the United States in visitor-trip rank.</p>
+                    <div id="source_rank_slope" class="chart-host"></div>
+                    <p class="caption">A line moving upward means the country improved its rank by visitor trips.</p>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>Top 10 source countries by average nights per trip</h3>
+                    <p class="figure-subtitle">Average nights per trip is calculated from visitor nights divided by visitor trips.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> France, Italy, Thailand and India stand out for longer average stays, even though they are not the largest markets by trip volume.</p>
+                    <p class="alert-note"><strong>Select year:</strong> Use the dropdown below to switch between 2024 and 2025 data.</p>
+                    <div id="avg_nights_source_bar" class="chart-host"></div>
+                    <p class="caption">Longer stays can contribute to higher spending even when trip counts are smaller.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="purpose-title">
+            <div class="section-header">
+                <h2 id="purpose-title">Why Visitors Come</h2>
+                <p class="section-intro">Travel purpose helps explain differences in volume, length of stay and spending. Holiday and visiting friends and relatives dominate visitor trips, while education has a major effect on spending.</p>
+            </div>
+            <div class="chart-grid">
+                <article class="chart-card wide">
+                    <h3>Why international visitors came to Australia</h3>
+                    <p class="takeaway"><strong>Takeaway:</strong> Holiday was the largest travel purpose in 2025, followed by visiting friends and relatives.</p>
+                    <p class="alert-note"><strong>Select year:</strong> Use the dropdown below to switch between 2024 and 2025 data.</p>
+                    <div class="chart-feature">
+                        <div id="travel_purpose_donut" class="chart-host"></div>
+                        <aside class="chart-side-panel" aria-label="Purpose mix comparison">
+                            <h4>Purpose mix comparison</h4>
+                            <div class="side-stat">
+                                <strong>2024</strong>
+                                <span>Holiday led at <b>42.4%</b>, VFR at <b>34.1%</b>, business at <b>10.2%</b>, education at <b>6.4%</b>.</span>
+                            </div>
+                            <div class="side-stat">
+                                <strong>2025</strong>
+                                <span>Holiday edged up to <b>43.3%</b>, VFR at <b>33.6%</b>, business at <b>9.2%</b>, education at <b>6.5%</b>.</span>
+                            </div>
+                            <div class="compare-list" aria-label="Share change by purpose">
+                                <div class="compare-row">
+                                    <span class="compare-label">Holiday</span>
+                                    <span class="compare-values"><b>42.4</b>% → <b>43.3</b>%</span>
+                                    <span class="compare-change positive">+0.9 percent</span>
+                                </div>
+                                <div class="compare-row">
+                                    <span class="compare-label">VFR</span>
+                                    <span class="compare-values"><b>34.1</b>% → <b>33.6</b>%</span>
+                                    <span class="compare-change negative">-0.5 percent</span>
+                                </div>
+                                <div class="compare-row">
+                                    <span class="compare-label">Business</span>
+                                    <span class="compare-values"><b>10.2</b>% → <b>9.2</b>%</span>
+                                    <span class="compare-change negative">-1.0 percent</span>
+                                </div>
+                                <div class="compare-row">
+                                    <span class="compare-label">Education</span>
+                                    <span class="compare-values"><b>6.4</b>% → <b>6.5</b>%</span>
+                                    <span class="compare-change positive">+0.1 percent</span>
+                                </div>
+                            </div>
+                            <div class="side-explain">
+                                <h5>Why it matters</h5>
+                                <p>Recovery was driven by leisure and social travel, with no major shift in the purpose mix.</p>
+                            </div>
+                            <div class="side-explain">
+                                <h5>Spend lens</h5>
+                                <p>Trip share does not equal spending value. Education is only <b>6.5%</b> of trips, but about <b>37.0%</b> of spend in Australia.</p>
+                            </div>
+                            <div class="compare-list" aria-label="Spend lens by purpose">
+                                <div class="compare-row">
+                                    <span class="compare-label">Education</span>
+                                    <span class="compare-values"><b>$26.8k</b> per trip</span>
+                                    <span class="compare-change positive">37.0% spend</span>
+                                </div>
+                                <div class="compare-row">
+                                    <span class="compare-label">Holiday</span>
+                                    <span class="compare-values"><b>$3.6k</b> per trip</span>
+                                    <span class="compare-change positive">33.0% spend</span>
+                                </div>
+                                <div class="compare-row">
+                                    <span class="compare-label">VFR</span>
+                                    <span class="compare-values"><b>$2.0k</b> per trip</span>
+                                    <span class="compare-change">13.9% spend</span>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>How travel purposes changed from 2024 to 2025</h3>
+                    <p class="figure-subtitle">The distance between the two dots shows the change in visitor trips for each travel purpose.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> Holiday added the largest number of visitor trips, while business travel declined slightly.</p>
+                    <div id="travel_purpose_dumbbell" class="chart-host"></div>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>What drove the change in visitor spending?</h3>
+                    <p class="figure-subtitle">The waterfall chart shows how each travel purpose contributed to the change in spend in Australia from 2024 to 2025.</p>
+                    <p class="callout"><strong>Main driver:</strong> Education made the largest positive contribution to spending growth, followed by holiday travel.</p>
+                    <div id="spending_waterfall" class="chart-host"></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="where-title">
+            <div class="section-header">
+                <h2 id="where-title">Where Visitors Go in Australia</h2>
+                <p class="section-intro">International visitor activity is concentrated in major states and cities, but regional areas still play an important role. The maps and regional charts show how geography shapes the tourism story.</p>
+            </div>
+            <div class="chart-grid">
+                <article class="chart-card wide">
+                    <h3>Where international visitor activity grew</h3>
+                    <p class="figure-subtitle">The choropleth map compares state and territory visitor activity, with selectors for expenditure, visitor trips, and year/change views.</p>
+                    <p class="callout"><strong>Colour guide:</strong> For change views, orange indicates lower or negative change, light grey is near the middle, and blue indicates stronger growth. For value views, darker blue indicates higher activity.</p>
+                    <p class="alert-note"><strong>Interaction note:</strong> You can select the state by clicking it on the map.</p>
+                    <div id="choropleth_controls"></div>
+                    <div id="choropleth_map" class="chart-host"></div>
+                    <div class="state-key">
+                        <strong class="state-key-title">State label key</strong>
+                        <div class="state-key-list">
+                            <span><strong>NSW</strong> - New South Wales</span>
+                            <span><strong>VIC</strong> - Victoria</span>
+                            <span><strong>QLD</strong> - Queensland</span>
+                            <span><strong>SA</strong> - South Australia</span>
+                            <span><strong>WA</strong> - Western Australia</span>
+                            <span><strong>TAS</strong> - Tasmania</span>
+                            <span><strong>NT</strong> - Northern Territory</span>
+                            <span><strong>ACT</strong> - Australian Capital Territory</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>Top 10 tourism regions by visitor nights</h3>
+                    <p class="figure-subtitle">The ten tourism regions with the highest visitor nights in the selected year.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> Sydney was the top tourism region by visitor nights, followed by Melbourne in both 2024 and 2025.</p>
+                    <p class="alert-note"><strong>Select year:</strong> Use the dropdown below to switch between 2024 and 2025 data.</p>
+                    <div id="top_regions_lollipop" class="chart-host"></div>
+                    <p class="caption">The lollipop length shows visitor nights in thousands.</p>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>Capital cities versus regional Australia</h3>
+                    <p class="figure-subtitle">Each bar compares the capital city or gateway region with the regional share within each state or territory.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> Visitor activity is strongly concentrated in capital city and gateway regions, but regional Queensland, Tasmania and the Northern Territory still account for a visible share.</p>
+                    <p class="alert-note"><strong>Select metric:</strong> Use the dropdown below to switch between trips, nights and expenditure.</p>
+                    <div id="capital_regional_stacked" class="chart-host"></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="spending-title">
+            <div class="section-header">
+                <h2 id="spending-title">How Visitors Spend</h2>
+                <p class="section-intro">Visitor spending is spread across accommodation, food, shopping, transport, education and activities. The composition changes depending on why visitors came to Australia.</p>
+            </div>
+            <div class="chart-grid">
+                <article class="chart-card wide">
+                    <h3>How every $100 of visitor spending is distributed</h3>
+                    <div class="chart-feature">
+                        <div id="spending_waffle" class="chart-host"></div>
+                        <aside class="chart-side-panel" aria-label="Spending composition highlights">
+                            <h4>Largest major spending categories</h4>
+                            <div class="side-stat">
+                                <strong>35.6%</strong>
+                                <span>food, drink and accommodation.</span>
+                            </div>
+                            <div class="side-stat">
+                                <strong>25.7%</strong>
+                                <span>airfares.</span>
+                            </div>
+                            <div class="side-stat">
+                                <strong>15.9%</strong>
+                                <span>education.</span>
+                            </div>
+                            <div class="side-explain">
+                                <h5>What this shows</h5>
+                                <p>Essential travel costs — accommodation, food and airfares — account for the largest share of visitor spending. Education also stands out due to international student-related expenditure.</p>
+                            </div>
+                            <div class="side-explain">
+                                <h5>Why this matters</h5>
+                                <p>The largest spending shares are linked to essential travel needs such as accommodation, food and airfares. This shows that international tourism supports core service industries, not only attractions and activities.</p>
+                            </div>
+                        </aside>
+                    </div>
+                    <p class="figure-subtitle">Each pictogram represents about 1% of major international visitor spending categories in 2025.</p>
+                    <p class="callout"><strong>Readability note:</strong> Icons identify the spending category.</p>
+                    <p class="caption">The source workbook provides this spending-category breakdown for 2025 only, so the waffle chart is kept as a 2025 composition.</p>
+                    <p class="caption">Icon key: plane for airfares, house for food/drink/accommodation, pencil for education, shopping bag for shopping, folded map for tours, train for transportation, and music note for entertainment.</p>
+                </article>
+
+                <article class="chart-card wide">
+                    <h3>Different visitors spend in different ways</h3>
+                    <p class="figure-subtitle">The heatmap shows which visitor purposes contribute most to each spending category.</p>
+                    <p class="takeaway"><strong>Takeaway:</strong> Holiday visitors dominate food, drink and accommodation spending, while education visitors dominate education-related expenditure.</p>
+                    <div id="spending_purpose_heatmap" class="chart-host"></div>
+                    <p class="caption">Darker purple cells show higher expenditure.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section conclusion" aria-labelledby="conclusion-title">
+            <h2 id="conclusion-title">Final Conclusion</h2>
+            <p>Overall, the visualisation shows that Australia's international tourism recovery in 2025 was strong but uneven. Visitor trips, nights and spending increased, but the benefits were distributed differently across source markets, travel purposes, states, regions and spending categories.</p>
+            <p>The main insight is that tourism value depends on more than arrival numbers. Some markets bring high visitor volumes, while others generate longer stays or higher spending. By comparing visitor origins, travel purposes, destinations and spending behaviour, the visualisation highlights where tourism value is concentrated and where future opportunities may exist.</p>
+            <p class="source-note"><strong>Reference:</strong> Tourism Research Australia. (2026). <em>International tourism results</em>. Australian Government. <a href="https://www.tra.gov.au/en/tourism-statistics/international-tourism-results" target="_blank" rel="noopener noreferrer">https://www.tra.gov.au/en/tourism-statistics/international-tourism-results</a></p>
+        </section>
+    </main>
+
+    <script src="vega_lite_vis.js"></script>
+</body>
+
+</html>

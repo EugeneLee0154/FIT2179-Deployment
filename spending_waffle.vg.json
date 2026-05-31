@@ -1,0 +1,197 @@
+{
+  "width": 560,
+  "height": 390,
+  "background": "#ffffff",
+  "title": {
+    "text": "Icon waffle: visitor spending categories",
+    "anchor": "middle",
+    "font": "Arial",
+    "fontSize": 18,
+    "subtitleFontSize": 12,
+    "subtitleColor": "#5c6876",
+    "offset": 10
+  },
+  "data": {
+    "url": "data/waffle_spending.csv"
+  },
+  "transform": [
+    {
+      "calculate": "datum.spending_category == 'Airfares' ? '✈' : datum.spending_category == 'Food, drink & accommodation' ? '⌂' : datum.spending_category == 'Education' ? '✎' : datum.spending_category == 'Shopping' ? '🛍' : datum.spending_category == 'Tours' ? '🗺' : datum.spending_category == 'Transportation' ? '🚆' : '♪'",
+      "as": "category_icon"
+    },
+    {
+      "calculate": "datum.category_icon + ' ' + datum.spending_category",
+      "as": "legend_label"
+    },
+    {
+      "calculate": "'Each ' + datum.category_icon + ' represents about 1% of selected major spending'",
+      "as": "icon_note"
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "rect",
+        "fill": "#f7fafc",
+        "stroke": "#d6e1ea",
+        "strokeWidth": 0.6,
+        "cornerRadius": 2
+      },
+      "encoding": {
+        "x": {
+          "field": "column",
+          "type": "ordinal",
+          "sort": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "axis": null
+        },
+        "y": {
+          "field": "row",
+          "type": "ordinal",
+          "sort": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "axis": null
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "font": "Segoe UI Emoji",
+        "fontSize": 21,
+        "fontWeight": "normal"
+      },
+      "encoding": {
+        "x": {
+          "field": "column",
+          "type": "ordinal",
+          "sort": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "axis": null
+        },
+        "y": {
+          "field": "row",
+          "type": "ordinal",
+          "sort": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "axis": null
+        },
+        "text": {
+          "field": "category_icon",
+          "type": "nominal"
+        },
+        "color": {
+          "field": "legend_label",
+          "type": "nominal",
+          "title": "Spending category",
+          "scale": {
+            "domain": [
+              "⌂ Food, drink & accommodation",
+              "✈ Airfares",
+              "✎ Education",
+              "🛍 Shopping",
+              "🗺 Tours",
+              "🚆 Transportation",
+              "♪ Entertainment"
+            ],
+            "range": [
+              "#56b4e9",
+              "#0072b2",
+              "#6a51a3",
+              "#e69f00",
+              "#cc79a7",
+              "#737373",
+              "#009e73"
+            ]
+          }
+        },
+        "tooltip": [
+          {
+            "field": "spending_category",
+            "type": "nominal",
+            "title": "Category"
+          },
+          {
+            "field": "icon_note",
+            "type": "nominal",
+            "title": "Icon"
+          },
+          {
+            "field": "expenditure_2025_m",
+            "type": "quantitative",
+            "title": "2025 expenditure ($M)",
+            "format": "$,.0f"
+          },
+          {
+            "field": "share_of_major_spending_pct",
+            "type": "quantitative",
+            "title": "Share of selected spending",
+            "format": ".1f"
+          },
+          {
+            "field": "squares",
+            "type": "quantitative",
+            "title": "Pictograms"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null,
+      "step": 30
+    },
+    "legend": {
+      "orient": "bottom",
+      "columns": 4,
+      "labelFont": "Segoe UI Emoji",
+      "titleFont": "Arial",
+      "labelFontSize": 11,
+      "titleFontSize": 13,
+      "labelLimit": 160,
+      "columnPadding": 8,
+      "rowPadding": 2
+    }
+  }
+}
